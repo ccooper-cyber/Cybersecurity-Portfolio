@@ -8,6 +8,19 @@ As a security professional collaborating with an internal research team, I condu
 
 🔍 Step 1: Check File and Directory Details
 To begin the audit, I needed to inspect the existing security posture of the projects directory.
+
+researcher2@5d738f0f927b:~/projects$ ls -la
+total 32
+drwxr-xr-x 3 researcher2 research_team 4096 Dec  2 15:27 .
+drwxr-xr-x 3 researcher2 research_team 4096 Dec  2 15:27 ..
+-rw--w---- 1 researcher2 research_team   46 Dec  2 15:27 .project_x.txt
+drwx--x--- 2 researcher2 research_team 4096 Dec  2 15:27 drafts
+-rw-rw-rw- 1 researcher2 research_team   46 Dec  2 15:27 project_k.txt
+-rw-r----- 1 researcher2 research_team   46 Dec  2 15:27 project_m.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec  2 15:27 project_r.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec  2 15:27 project_t.txt
+researcher2@5d738f0f927b:~/projects$
+
 Command Used: Bash
 ls -la
 Why this command? The ls command lists directory contents. Adding the -l flag displays the permissions, owner, group, and timestamp in a long-form layout, while the -a flag ensures that hidden files (which start with a .) are visible during the security review.
@@ -22,18 +35,60 @@ Characters 8–10 (r-x): Represents Other (World) permissions. All other system 
 
 🛠️Step 3: Change File Permissions
 Our organization's standard security policy strictly mandates that Others (the world) must never have write access to any files. Any files violating this rule require immediate remediation using the chmod command.
+
+researcher2@5d738f0f927b:~/projects$ chmod o-w project_k.txt
+researcher2@5d738f0f927b:~/projects$ ls -la
+total 32
+drwxr-xr-x 3 researcher2 research_team 4096 Dec  2 15:27 .
+drwxr-xr-x 3 researcher2 research_team 4096 Dec  2 15:27 ..
+-rw--w---- 1 researcher2 research_team   46 Dec  2 15:27 .project_x.txt
+drwx--x--- 2 researcher2 research_team 4096 Dec  2 15:27 drafts
+-rw-rw-r-- 1 researcher2 research_team   46 Dec  2 15:27 project_k.txt
+-rw-r----- 1 researcher2 research_team   46 Dec  2 15:27 project_m.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec  2 15:27 project_r.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec  2 15:27 project_t.txt
+researcher2@5d738f0f927b:~/projects$
+
 Command Used:Bash
 chmod o-w report.txt
 Explanation: This command explicitly targets Others (o), utilizes the minus sign (-) to remove access, and revokes the Write (w) permission on the specified file, aligning it with company policy.
 
 🔒 Step 4: Change File Permissions on a Hidden File
 The research team archives sensitive projects as hidden files. The policy for the archived file .project_x.txt states that nobody should have write access, but both the user and the group must retain read access.
+
+researcher2@3213bbc1d047:~/projects$ chmod u-w,g-w,g+r .project_x.txt
+researcher2@3213bbc1d047:~/projects$ ls -la
+total 32
+drwxr-xr-x 3 researcher2 research_team 4096 Dec 20 15:36 .
+drwxr-xr-x 3 researcher2 research_team 4096 Dec 20 15:36 ..
+-r--r----- 1 researcher2 research_team   46 Dec 20 15:36 .project_x.txt
+drwx--x--- 2 researcher2 research_team 4096 Dec 20 15:36 drafts
+-rw-rw-rw- 1 researcher2 research_team   46 Dec 20 15:36 project_k.txt
+-rw-r----- 1 researcher2 research_team   46 Dec 20 15:36 project_m.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec 20 15:36 project_r.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec 20 15:36 project_t.txt
+researcher2@3213bbc1d047:~/projects$
+
 Command Used:Bash
 chmod 440 .project_x.txt
 Explanation: I applied absolute (octal) formatting here. The first 4 grants read-only access to the Owner ($4$), the second 4 grants read-only access to the Group ($4$), and the 0 completely revokes all permissions from Others ($0$), preventing data leakage.
 
 🚫 Step 5: Change Directory Permissions
 The drafts directory belongs exclusively to researcher2. To protect intellectual property, corporate policy dictates that only the owner should be allowed to access this directory and its contents.
+
+researcher2@3213bbc1d047:~/projects$ chmod u-w,g-w,g+r .project_x.txt
+researcher2@3213bbc1d047:~/projects$ ls -la
+total 32
+drwxr-xr-x 3 researcher2 research_team 4096 Dec 20 15:36 .
+drwxr-xr-x 3 researcher2 research_team 4096 Dec 20 15:36 ..
+-r--r----- 1 researcher2 research_team   46 Dec 20 15:36 .project_x.txt
+drwx--x--- 2 researcher2 research_team 4096 Dec 20 15:36 drafts
+-rw-rw-rw- 1 researcher2 research_team   46 Dec 20 15:36 project_k.txt
+-rw-r----- 1 researcher2 research_team   46 Dec 20 15:36 project_m.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec 20 15:36 project_r.txt
+-rw-rw-r-- 1 researcher2 research_team   46 Dec 20 15:36 project_t.txt
+researcher2@3213bbc1d047:~/projects$
+
 Command Used:Bash
 chmod 700 drafts
 Explanation: Using octal permissions, 7 gives the Owner full Read, Write, and Execute privileges ($4+2+1$) so they can do their job. The trailing 00 ensures that both the Group and Others have zero permissions, making it impossible for unauthorized users to see, enter, or manipulate the directory.
